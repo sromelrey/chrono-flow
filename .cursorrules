@@ -1,0 +1,257 @@
+# Cursor Rules for ChronoFlow - Pomodoro Timer App
+
+## Project Overview
+
+This is a Next.js 15+ project using the App Router with TypeScript, focusing on a modern Pomodoro timer application with productivity features.
+
+## Core Technologies
+
+- **Framework**: Next.js 15+ with App Router
+- **Language**: TypeScript with strict mode
+- **Styling**: Tailwind CSS v3 with shadcn/ui components
+- **State Management**: React Context + useReducer
+- **Storage**: Local Storage for persistence
+- **Audio**: Web Audio API for custom sounds
+- **Themes**: next-themes for dark/light mode
+
+## File Structure & Conventions
+
+### App Router Structure
+
+- Use `src/app/` for all routes and layouts
+- Client Components with `"use client"` for interactive features
+- Use proper error boundaries with `error.tsx`
+- Use `loading.tsx` for loading states
+
+### Component Organization
+
+- Place reusable UI components in `src/components/ui/`
+- Feature-specific components in `src/components/timer/`
+- Use shadcn/ui components as base building blocks
+- Follow atomic design principles
+
+### State Management
+
+- Use React Context + useReducer for complex state
+- Keep state logic in dedicated context files
+- Implement proper TypeScript typing for all state
+- Use local storage for persistence
+
+## Component Patterns
+
+### Client Components
+
+- Use Client Components for:
+  - Interactive features (onClick, onChange)
+  - Browser-only APIs (Web Audio API, Notifications)
+  - State management (timer state, settings)
+  - Event listeners (keyboard shortcuts)
+
+### Timer Logic
+
+- Implement proper Pomodoro technique (25min work, 5min short break, 15min long break)
+- Use useReducer for complex timer state management
+- Implement proper session transitions
+- Handle audio notifications and browser notifications
+
+```typescript
+// Example timer context pattern
+export function TimerProvider({ children }: { children: React.ReactNode }) {
+  const [state, dispatch] = useReducer(timerReducer, initialState);
+  
+  // Timer effects and actions
+  const start = useCallback(() => {
+    dispatch({ type: "START" });
+  }, []);
+  
+  return (
+    <TimerContext.Provider value={{ state, start, pause, reset, skip }}>
+      {children}
+    </TimerContext.Provider>
+  );
+}
+```
+
+## Audio & Notifications
+
+### Web Audio API
+
+- Use Web Audio API for custom sound generation
+- Implement different tones for different events
+- Handle audio context creation and cleanup
+- Provide fallback for browsers without Web Audio API
+
+### Browser Notifications
+
+- Request notification permission on app load
+- Show notifications for session completion
+- Handle notification permission states
+- Provide user controls for enabling/disabling notifications
+
+## Styling Guidelines
+
+### Tailwind CSS
+
+- Use Tailwind CSS v3 with proper configuration
+- Implement responsive design with mobile-first approach
+- Use CSS custom properties for theming
+- Follow shadcn/ui design system
+
+### Mobile Responsiveness
+
+- Implement proper breakpoints (sm: 640px, lg: 1024px)
+- Use touch-friendly button sizes (minimum 44px)
+- Optimize for mobile performance
+- Handle viewport and touch interactions
+
+```css
+/* Mobile optimizations */
+@media (max-width: 640px) {
+  button, input, select, textarea {
+    touch-action: manipulation;
+  }
+  
+  input, select, textarea {
+    font-size: 16px; /* Prevent zoom on iOS */
+  }
+}
+```
+
+## TypeScript Guidelines
+
+### Type Safety
+
+- Use strict TypeScript configuration
+- Define proper interfaces for all data structures
+- Use type guards for runtime validation
+- Avoid `any` types
+
+### Timer Types
+
+```typescript
+export type SessionType = "work" | "shortBreak" | "longBreak";
+
+export interface TimerSettings {
+  workDuration: number;
+  shortBreakDuration: number;
+  longBreakDuration: number;
+  longBreakInterval: number;
+  autoStartBreaks: boolean;
+  autoStartWork: boolean;
+  soundEnabled: boolean;
+  notificationsEnabled: boolean;
+}
+
+export interface TimerState {
+  isRunning: boolean;
+  isPaused: boolean;
+  currentSession: SessionType;
+  timeRemaining: number;
+  sessionCount: number;
+  totalSessions: number;
+  isLongBreak: boolean;
+}
+```
+
+## Performance Considerations
+
+### Optimization
+
+- Use React.memo for expensive components
+- Implement proper useCallback and useMemo usage
+- Optimize re-renders with proper dependency arrays
+- Use local storage efficiently
+
+### Bundle Optimization
+
+- Use dynamic imports for large components
+- Implement code splitting
+- Minimize client-side JavaScript
+- Optimize images and assets
+
+## Error Handling
+
+### Component Error Handling
+
+- Implement proper error boundaries
+- Handle audio API errors gracefully
+- Provide fallbacks for unsupported features
+- Show user-friendly error messages
+
+### Timer Error Handling
+
+- Handle timer state inconsistencies
+- Implement proper cleanup on unmount
+- Handle localStorage errors
+- Provide recovery mechanisms
+
+## Development Guidelines
+
+### Code Quality
+
+- Follow ESLint rules strictly
+- Use consistent formatting
+- Write self-documenting code
+- Implement proper testing strategies
+
+### Git Workflow
+
+- Use Husky for pre-commit hooks
+- Run TypeScript type checking before commits
+- Run ESLint before commits
+- Follow conventional commit messages
+
+## Testing Strategy
+
+- Write unit tests for utility functions
+- Test timer logic thoroughly
+- Test audio and notification features
+- Use proper mocking for browser APIs
+
+## Accessibility
+
+### Keyboard Navigation
+
+- Implement keyboard shortcuts (Space, R, S)
+- Provide proper ARIA labels
+- Ensure focus management
+- Support screen readers
+
+### Visual Accessibility
+
+- Use proper color contrast
+- Provide visual feedback for interactions
+- Support high contrast mode
+- Implement proper focus indicators
+
+## Common Patterns to Avoid
+
+### Performance Anti-patterns
+
+- Avoid unnecessary re-renders
+- Don't create objects in render functions
+- Avoid large bundle sizes
+- Don't ignore React optimization opportunities
+
+### Timer Anti-patterns
+
+- Don't use setInterval for timer logic
+- Avoid memory leaks with event listeners
+- Don't ignore cleanup in useEffect
+- Avoid state inconsistencies
+
+## Deployment Considerations
+
+- Configure proper environment variables
+- Optimize for production builds
+- Implement proper monitoring
+- Use proper caching strategies
+
+## Documentation
+
+- Document all custom hooks
+- Explain complex timer logic
+- Maintain component documentation
+- Keep README updated with setup instructions
+
+Remember: Performance first, accessibility second, developer experience third. Always optimize for mobile, handle edge cases, and provide excellent user experience across all devices.
